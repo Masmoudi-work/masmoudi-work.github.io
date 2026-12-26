@@ -150,8 +150,6 @@ h1 > span { display: block; }
   .shapes { flex-wrap: nowrap; }
   .shapes .wide { flex: var(--r) 1 0; }
 }
-/* Three wide films: one above two until there is room for a row */
-@media (min-width: 640px) and (max-width: 1099px) { .shelf.trio { flex-wrap: wrap; row-gap: 2.5rem; } .trio .card { flex-basis: 34%; } .trio .card:first-child { flex-basis: 100%; } }
 @media (min-width: 640px) and (max-width: 1100px) { .strip .title { font-size: 1.1rem; } .strip .line { font-size: .875rem; } }
 @media (min-width: 900px) {
   .shelf.reels { display: flex; gap: var(--gap); }
