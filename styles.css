@@ -121,6 +121,7 @@ h1 > span { display: block; }
 /* Every film keeps its own shape. On a shelf, width follows shape, so all films on it share one height. */
 .scope { --r: 2.39; }
 .wide { --r: 1.7778; }
+.classic { --r: 1.3333; }
 .square { --r: 1; }
 .tall { --r: .5625; }
 .shelves { --gap: clamp(.75rem, 1.2vw, 1.25rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2.5rem, 4.2vw, 4.5rem); margin-top: clamp(1.5rem, 2.6vw, 2.5rem); }
@@ -149,6 +150,8 @@ h1 > span { display: block; }
   .shapes { flex-wrap: nowrap; }
   .shapes .wide { flex: var(--r) 1 0; }
 }
+/* Three wide films: one above two until there is room for a row */
+@media (min-width: 640px) and (max-width: 1099px) { .shelf.trio { flex-wrap: wrap; row-gap: 2.5rem; } .trio .card { flex-basis: 34%; } .trio .card:first-child { flex-basis: 100%; } }
 @media (min-width: 640px) and (max-width: 1100px) { .strip .title { font-size: 1.1rem; } .strip .line { font-size: .875rem; } }
 @media (min-width: 900px) {
   .shelf.reels { display: flex; gap: var(--gap); }
