@@ -42,20 +42,40 @@ function stream(file) {
   const source = new MediaSource();
   let stopped = false;
   let request; // the piece on its way
+  const requests = new Set();
   let current = -1;
   film.src = URL.createObjectURL(source);
 
   async function get(name, as) {
     for (let tries = 1; ; tries++) {
-      request = new AbortController();
+      const control = request = new AbortController();
+      requests.add(control);
+      let stalled = false;
+      let timer;
+      const alive = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => { stalled = true; control.abort(); }, 8000);
+      };
+      alive();
       try {
-        const answer = await fetch(folder + name, { signal: request.signal });
+        const answer = await fetch(folder + name, { signal: control.signal });
         if (!answer.ok) throw new Error(`${name}: ${answer.status}`);
-        return await answer[as]();
+        const bits = [];
+        for (const reader = answer.body.getReader(); ;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          bits.push(value);
+          alive();
+        }
+        return await new Response(new Blob(bits))[as]();
       } catch (error) {
-        if (error.name === 'AbortError' || tries === 3) throw error;
-        await new Promise((done) => setTimeout(done, tries * 700));
+        if (error.name === 'AbortError' && !stalled) throw error;
+        if (tries === 3) throw stalled ? new Error(`${name}: no answer`) : error;
+        await new Promise((done) => setTimeout(done, stalled ? 0 : tries * 700));
         if (stopped) throw error;
+      } finally {
+        clearTimeout(timer);
+        requests.delete(control);
       }
     }
   }
@@ -63,8 +83,10 @@ function stream(file) {
   async function run() {
     await new Promise((done) => source.addEventListener('sourceopen', done, { once: true }));
     URL.revokeObjectURL(film.src);
-    const { type, parts, offset } = await get('index.json', 'json');
-    const opening = await get('start.mp4', 'arrayBuffer');
+    const firsts = [get('index.json', 'json'), get('start.mp4', 'arrayBuffer'), get('000.m4s', 'arrayBuffer')];
+    let first = firsts[2];
+    first.catch(() => {}); // dealt with where the piece is used
+    const [{ type, parts, offset }, opening] = await Promise.all(firsts.slice(0, 2));
     if (stopped) return;
     const starts = [];
     let length = 0;
@@ -110,7 +132,9 @@ function stream(file) {
       }
       try {
         current = i;
-        const piece = await get(`${String(i).padStart(3, '0')}.m4s`, 'arrayBuffer');
+        const early = i === 0 && first;
+        first = null;
+        const piece = await (early || get(`${String(i).padStart(3, '0')}.m4s`, 'arrayBuffer'));
         if (stopped) return;
         await change(() => track.appendBuffer(piece));
         misses = ready(i) ? 0 : misses + 1;
@@ -127,7 +151,7 @@ function stream(file) {
     }
   }
 
-  stopStream = () => { stopped = true; request?.abort(); stopStream = () => {}; };
+  stopStream = () => { stopped = true; for (const each of requests) each.abort(); stopStream = () => {}; };
   run().catch(() => { if (!stopped) { $('failed').hidden = false; wake(); } });
 }
 // No "Save video as" or "Save image as"
