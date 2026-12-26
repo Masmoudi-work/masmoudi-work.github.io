@@ -1,0 +1,33 @@
+# The full films stay on this PC. The site plays the pieces in media/stream.
+/media/films/
+# Only needed on this PC
+/.claude/
+/serve.mjs
+/media/strips/
+# Not used by the site
+/media/loops/tucson.mp4
+/media/loops/fekih-match.mp4
+/media/loops/fekih-suits.mp4
+/media/loops/logo-babke.mp4
+/media/loops/logo-shpa9.mp4
+/media/loops/logo-ijeni.mp4
+/media/loops/logo-magic-house.mp4
+/media/loops/little-bighorn-wide.mp4
+/media/loops/fekih-wide.mp4
+/media/loops/spva-wide.mp4
+/media/loops/nouvelair-wide.mp4
+/media/loops/wall-street-english-wide.mp4
+/media/loops/imen-wide.mp4
+/media/loops/asian-auto-wide.mp4
+/media/loops/magic-house-scope.mp4
+/media/stills/bighorn-order.webp
+/media/stills/bighorn-today.webp
+/media/stills/bighorn-courier.webp
+/media/stills/little-bighorn-wide.webp
+/media/stills/spva-wide.webp
+/media/stills/fekih-wide.webp
+/media/stills/nouvelair-wide.webp
+/media/stills/wall-street-english-wide.webp
+/media/stills/imen-wide.webp
+/media/stills/asian-auto-wide.webp
+/media/stills/magic-house-scope.webp
